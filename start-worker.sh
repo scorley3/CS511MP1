@@ -11,5 +11,4 @@ ssh-add ~/.ssh/shared_rsa
 ####################################################################################
 
 # Start HDFS/Spark worker here
-
-bash
+hdfs datanode

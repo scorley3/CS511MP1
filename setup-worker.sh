@@ -12,3 +12,16 @@ chmod 0600 ~/.ssh/authorized_keys
 ####################################################################################
 
 # Setup HDFS/Spark worker here
+
+HADOOP_HOME=/usr/local/hadoop
+CONFIG_DIR=$HADOOP_HOME/etc/hadoop 
+
+cat > $CONFIG_DIR/core-site.xml << EOF 
+	<configuration> 
+		<property>
+			<name>fs.defaultFS</name>
+			<value>hdfs://main:9000</value>
+		</property>
+	</configuration>
+EOF
+

@@ -24,3 +24,13 @@ cat > $CONFIG_DIR/core-site.xml << EOF
 		</property>
 	</configuration>
 EOF
+
+cat > $CONFIG_DIR/hdfs-site.xml << EOF
+	<configuration> 
+		<property>
+			<name>dfs.namenode.rpc-address</name>
+			<value>main:9000</value>
+		</property>
+	</configuration>
+EOF
+

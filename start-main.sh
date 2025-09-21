@@ -17,3 +17,4 @@ ssh-copy-id -i ~/.ssh/id_rsa -o 'IdentityFile ~/.ssh/shared_rsa' -o StrictHostKe
 
 hdfs namenode -format
 hdfs namenode
+hdfs datanode
