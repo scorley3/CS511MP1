@@ -16,10 +16,16 @@ RUN ssh-keygen -t rsa -P '' -f ~/.ssh/shared_rsa -C common && \
 ####################################################################################
 
 # Setup HDFS/Spark resources here
+
+# Hadoop environment variables
 ENV HADOOP_VERSION   3.3.6
 ENV HADOOP_HOME         /usr/local/hadoop
 ENV HADOOP_OPTS         -Djava.library.path=/usr/local/hadoop/lib/native
 ENV PATH                $PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin
+
+# Java environment variables 
+ENV JAVA_VERSION=11
+
 
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y wget libzip4 libsnappy1v5 libssl-dev && \
@@ -30,3 +36,6 @@ RUN apt-get update && \
     rm /hadoop-$HADOOP_VERSION.tar.gz && \
     mv hadoop-$HADOOP_VERSION /usr/local/hadoop && \
     mkdir -p /usr/local/hadoop/logs
+
+
+COPY resources/spark-terasort-1.2.jar /usr/local

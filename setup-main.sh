@@ -34,3 +34,4 @@ cat > $CONFIG_DIR/hdfs-site.xml << EOF
 	</configuration>
 EOF
 
+rm -rf /tmp/hadoop-root/dfs/name

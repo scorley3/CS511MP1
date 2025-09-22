@@ -25,3 +25,4 @@ cat > $CONFIG_DIR/core-site.xml << EOF
 	</configuration>
 EOF
 
+rm -rf /tmp/hadoop-root/dfs/data
