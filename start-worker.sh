@@ -10,11 +10,9 @@ ssh-add ~/.ssh/shared_rsa
 # DO NOT MODIFY THE ABOVE ##########################################################
 ####################################################################################
 
-until hdfs dfs -ls / >/dev/null 2>&1; do 
-	sleep 1
-done
+SPARK_HOME=opt/spark
 
-# Start HDFS/Spark worker here
+$SPARK_HOME/sbin/start-worker.sh spark://main:7077
+
 exec hdfs datanode
 
-SPARK_HOME=/usr/local/spark

@@ -15,6 +15,8 @@ ssh-copy-id -i ~/.ssh/id_rsa -o 'IdentityFile ~/.ssh/shared_rsa' -o StrictHostKe
 
 # Start HDFS/Spark main here
 
+SPARK_HOME=/opt/spark
+
 # should always call format if setup functioned correctly
 if [ ! -d /tmp/hadoop-root/dfs/name/current ]; then 
 	hdfs namenode -format -force -nonInteractive
@@ -22,5 +24,11 @@ fi
 
 hdfs namenode &
 sleep 2
+
+$SPARK_HOME/sbin/start-master.sh
+
+$SPARK_HOME/sbin/start-worker.sh spark://main:7077
+
 hdfs datanode
+
 

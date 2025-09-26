@@ -16,6 +16,8 @@ chmod 0600 ~/.ssh/authorized_keys
 HADOOP_HOME=/usr/local/hadoop
 CONFIG_DIR=$HADOOP_HOME/etc/hadoop 
 
+SPARK_HOME=/opt/spark
+
 cat > $CONFIG_DIR/core-site.xml << EOF 
 	<configuration> 
 		<property>
@@ -26,3 +28,9 @@ cat > $CONFIG_DIR/core-site.xml << EOF
 EOF
 
 rm -rf /tmp/hadoop-root/dfs/data
+
+cat > $SPARK_HOME/conf/spark-env.sh << EOF 
+	export SPARK_MASTER_HOST=main
+	export SPARK_MASTER_PORT=7077
+EOF
+
