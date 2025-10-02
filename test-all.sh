@@ -77,11 +77,35 @@ function test_spark_q4() {
 }
 
 function test_terasorting() {
-    echo "please rewrite this function";
-    docker compose -f cs511p1-compose.yaml cp resources/sort.scala \
-        main:/sort.scala
+    CLASS_DIR="/app/classes"
+    JAR_FILE="/usr/local/SortCaps.jar"
+    SCALA_SRC="/sort.scala"
+    SPARK_MASTER="spark://main:7077"
+    SPARK_HOME="/opt/spark"
+
+    # make directory for jar file
+    docker compose -f cs511p1-compose.yaml exec main bash -c "mkdir -p /usr/local/classes"
+
+    # copy scala script into container
+    docker compose -f cs511p1-compose.yaml cp resources/sort.scala main:$SCALA_SRC
+
+    # compile scala script 
+    docker compose -f cs511p1-compose.yaml exec main bash -c "scalac -classpath '$SPARK_HOME/jars/*' -d /usr/local/classes $SCALA_SRC "
+
+    # create jar file 
+    docker compose -f cs511p1-compose.yaml exec main bash -c "jar cf $JAR_FILE -C /usr/local/classes ."
+
+    # copy caps.csv file into container
+    docker compose -f cs511p1-compose.yaml cp resources/caps.csv main:/caps.csv
+
+    # create HDFS directory and move caps into HDFS 
     docker compose -f cs511p1-compose.yaml exec main bash -x -c '\
-        cat /sort.scala | spark-shell --master spark://main:7077'
+        hdfs dfs -mkdir -p /tera; \
+        hdfs dfs -put -f /caps.csv /tera/caps.csv;'
+
+    # run scala script
+    docker compose -f cs511p1-compose.yaml exec main bash -c "spark-submit --master $SPARK_MASTER --class SortCaps $JAR_FILE 2>/dev/null" 
+
 
 }
 
