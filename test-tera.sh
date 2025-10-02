@@ -2,28 +2,33 @@ function test_terasorting() {
     # call your program here
     # make sure your program outputs only the result on screen
     CLASS_DIR="/app/classes"
-    JAR_FILE="/app/SortCaps.jar"
-    SCALA_SRC="/app/src/main/scala/SortCaps.scala"
+    JAR_FILE="/usr/local/SortCaps.jar"
+    SCALA_SRC="/sort.scala"
     SPARK_MASTER="spark://main:7077"
+    SPARK_HOME="/opt/spark"
 
-    docker compose -f cs511p1-compose.yaml exec main bash -c "mkdir -p $CLASS_DIR"
-    docker compose -f cs511p1-compose.yaml cp src/main/scala/SortCaps.scala main:$SCALA_SRC
-    docker compose -f cs511p1-compose.yaml exec main bash -c "scalac -classpath \$SPARK_HOME/jars/* -d $CLASS_DIR $SCALA_SRC"
-    docker compose exec main bash -c "cd $CLASS_DIR && jar cvf $JAR_FILE *"
+    docker compose -f cs511p1-compose.yaml exec main bash -c "mkdir -p /usr/local/classes"
+    docker compose -f cs511p1-compose.yaml cp resources/sort.scala main:$SCALA_SRC
 
-     docker compose -f cs511p1-compose.yaml cp resources/caps.csv main:/caps.csv
-    docker compose -f cs511p1-compose.yaml exec main bash -x -c '\
+docker compose -f cs511p1-compose.yaml exec main bash -c "scalac -classpath '$SPARK_HOME/jars/*' -d /usr/local/classes $SCALA_SRC "
+
+docker compose -f cs511p1-compose.yaml exec main bash -c "jar cf $JAR_FILE -C /usr/local/classes ."
+
+docker compose -f cs511p1-compose.yaml cp resources/caps.csv main:/caps.csv
+
+docker compose -f cs511p1-compose.yaml exec main bash -x -c '\
         hdfs dfs -mkdir -p /tera; \
         hdfs dfs -put -f /caps.csv /tera/caps.csv;'
-    docker compose -f cs511p1-compose.yaml cp resources/sort.scala \
-        main:/sort.scala
 
-    docker compose -f cs511p1-compose.yaml exec main bash -c "spark-submit --master $SPARK_MASTER --class SortCaps $JAR_FILE 2>/dev/null"
+
+docker compose -f cs511p1-compose.yaml exec main bash -c "spark-submit --master $SPARK_MASTER --class SortCaps $JAR_FILE" 
+
+
 }
 
 
 echo -n "Testing Tera Sorting ..."
-test_terasorting > out/test_terasorting.out 2>/dev/null
+test_terasorting > out/test_terasorting.out 
 if diff --strip-trailing-cr resources/example-terasorting.truth out/test_terasorting.out; then
     echo -e " ${GREEN}PASS${NC}"
     (( total_score+=20 ));

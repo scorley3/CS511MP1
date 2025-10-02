@@ -25,11 +25,18 @@ ENV PATH                $PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin
 
 ENV SPARK_HOME      /opt/spark
 ENV PATH            $SPARK_HOME/bin:$PATH
+ENV SCALA_VERSION 2.12.18
+
 
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y wget libzip4 libsnappy1v5 libssl-dev && \
     wget http://downloads.apache.org/hadoop/common/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz && \
-    wget https://archive.apache.org/dist/spark/spark-3.4.1/spark-3.4.1-bin-hadoop3.tgz && \
+    wget https://archive.apache.org/dist/spark/spark-3.4.1/spark-3.4.1-bin-hadoop3.tgz
+
+
+RUN wget -O /tmp/scala.tgz https://downloads.lightbend.com/scala/2.12.18/scala-2.12.18.tgz \
+   && tar -xvf /tmp/scala.tgz -C /usr/local/ \
+   && rm /tmp/scala.tgz && \
     apt-get remove -y wget && \
     rm -rf /var/lib/apt/lists/* && \
     tar -zxf /hadoop-$HADOOP_VERSION.tar.gz && \
@@ -39,6 +46,8 @@ RUN apt-get update && \
     tar -xzf spark-3.4.1-bin-hadoop3.tgz -C /opt/ && \
     ln -s /opt/spark-3.4.1-bin-hadoop3 /opt/spark
 
+ENV SCALA_HOME /usr/local/scala-2.12.18
+ENV PATH $PATH:$SCALA_HOME/bin
 
 COPY ./resources/spark-terasort-1.2.jar /usr/local
 

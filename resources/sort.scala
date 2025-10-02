@@ -13,13 +13,8 @@ object SortCaps {
       .csv("hdfs://main:9000/tera/caps.csv")
       .toDF("year", "serial")
 
-  //println("starting: ")
     val filteredCaps = df.filter(col("year") <= 2025)
-  //filteredCaps.show()
     val sortedCaps = filteredCaps.orderBy(col("year").desc, col("serial").asc)
-
-//  println("WOOF WOOF WOOF ")
-//  sortedCaps.show()
 
     sortedCaps.collect().foreach(row => println(row.mkString(",")))
   }
