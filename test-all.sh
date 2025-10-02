@@ -77,9 +77,12 @@ function test_spark_q4() {
 }
 
 function test_terasorting() {
-    # call your program here
-    # make sure your program outputs only the result on screen
     echo "please rewrite this function";
+    docker compose -f cs511p1-compose.yaml cp resources/sort.scala \
+        main:/sort.scala
+    docker compose -f cs511p1-compose.yaml exec main bash -x -c '\
+        cat /sort.scala | spark-shell --master spark://main:7077'
+
 }
 
 function test_pagerank() {

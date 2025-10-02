@@ -40,4 +40,5 @@ RUN apt-get update && \
     ln -s /opt/spark-3.4.1-bin-hadoop3 /opt/spark
 
 
-COPY resources/spark-terasort-1.2.jar /usr/local
+COPY ./resources/spark-terasort-1.2.jar /usr/local
+
